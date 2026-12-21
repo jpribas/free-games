@@ -42,6 +42,7 @@ function createCard(game, mode) {
 
 function renderList(listId, games, mode) {
     const list = document.getElementById(listId);
+    list.replaceChildren();
 
     if (games.length === 0) {
         const item = document.createElement("li");
@@ -56,10 +57,14 @@ function renderList(listId, games, mode) {
     }
 }
 
-async function init() {
-    const { freeNow, freeSoon } = await fetchEpicGames();
+function render({ freeNow = [], freeSoon = [] }) {
     renderList("free-now", freeNow, "now");
     renderList("free-soon", freeSoon, "soon");
+}
+
+async function init() {
+    render(await chrome.storage.local.get(["freeNow", "freeSoon"]));
+    render(await fetchEpicGames());
 }
 
 init();
