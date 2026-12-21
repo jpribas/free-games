@@ -16,6 +16,7 @@ The trickiest part was Steam: its search showed a paid game as free, so the exte
 - Shows the next free games on Epic Games
 - Separates full games from DLC on Steam
 - Checks for new games every hour and sends a notification
+- Can open games directly in the Steam or Epic Games app
 - Doesn't collect any data
 
 ## Install
@@ -34,6 +35,7 @@ The trickiest part was Steam: its search showed a paid game as free, so the exte
 | `epic.js` | Gets the free games from Epic Games |
 | `steam.js` | Gets the free games and DLC from Steam |
 | `popup.js` | Shows the games in the popup |
+| `open.js` | Opens a game in the app when you click a notification |
 
 Built with plain JavaScript and Manifest V3, with no dependencies.
 
