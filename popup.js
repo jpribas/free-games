@@ -1,4 +1,8 @@
-import { fetchAllGames, STORE_NAMES } from "./games.js";
+import { fetchAllGames } from "./games.js";
+
+const tabs = document.querySelectorAll(".tabs button");
+let games = { freeNow: [], freeSoon: [] };
+let activeStore = "epic";
 
 function formatDate(isoDate) {
     return new Date(isoDate).toLocaleString("en-GB", {
@@ -35,10 +39,7 @@ function createCard(game, mode) {
 
     const date = document.createElement("span");
     date.className = "date";
-    date.textContent =
-        mode === "now"
-            ? `Until ${formatDate(game.endDate)}`
-            : `From ${formatDate(game.startDate)}`;
+    date.textContent = getDateText(game, mode);
 
     info.append(title, date);
     link.append(image, info);
@@ -46,31 +47,48 @@ function createCard(game, mode) {
     return item;
 }
 
-function renderList(listId, games, mode) {
-    const list = document.getElementById(listId);
-    list.replaceChildren();
+function renderList(listId, list, mode) {
+    const element = document.getElementById(listId);
+    element.replaceChildren();
 
-    if (games.length === 0) {
+    if (list.length === 0) {
         const item = document.createElement("li");
         item.className = "empty";
         item.textContent = "No games right now.";
-        list.append(item);
+        element.append(item);
         return;
     }
 
-    for (const game of games) {
-        list.append(createCard(game, mode));
+    for (const game of list) {
+        element.append(createCard(game, mode));
     }
 }
 
-function render({ freeNow = [], freeSoon = [] }) {
+function render() {
+    const isActiveStore = (game) => game.store === activeStore;
+    const freeNow = games.freeNow.filter(isActiveStore);
+    const freeSoon = games.freeSoon.filter(isActiveStore);
+
     renderList("free-now", freeNow, "now");
     renderList("free-soon", freeSoon, "soon");
+    document.getElementById("soon-section").hidden = freeSoon.length === 0;
+}
+
+for (const tab of tabs) {
+    tab.addEventListener("click", () => {
+        activeStore = tab.dataset.store;
+        tabs.forEach((other) => other.classList.toggle("active", other === tab));
+        render();
+    });
 }
 
 async function init() {
-    render(await chrome.storage.local.get(["freeNow", "freeSoon"]));
-    render(await fetchEpicGames());
+    const saved = await chrome.storage.local.get(["freeNow", "freeSoon"]);
+    games = { ...games, ...saved };
+    render();
+
+    games = await fetchAllGames();
+    render();
 }
 
 init();

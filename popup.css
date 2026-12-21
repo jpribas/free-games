@@ -64,3 +64,25 @@ ul {
   font-size: 13px;
   color: #a0a0b8;
 }
+
+.tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background-color: #2a2a40;
+  color: #a0a0b8;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  background-color: #7c5cff;
+  color: #ffffff;
+}

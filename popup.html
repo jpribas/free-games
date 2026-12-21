@@ -10,11 +10,18 @@
 <body>
     <h1>Free Games</h1>
 
+    <nav class="tabs">
+        <button data-store="epic" class="active">Epic Games</button>
+        <button data-store="steam">Steam</button>
+    </nav>
+
     <h2>Free now</h2>
     <ul id="free-now"></ul>
 
-    <h2>Coming soon</h2>
-    <ul id="free-soon"></ul>
+    <section id="soon-section">
+        <h2>Coming soon</h2>
+        <ul id="free-soon"></ul>
+    </section>
 
     <script type="module" src="popup.js"></script>
 </body>
