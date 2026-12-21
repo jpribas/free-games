@@ -1,34 +1,4 @@
-const EPIC_URL =
-    "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=PT";
-const EPIC_FREE_PAGE = "https://store.epicgames.com/en-US/free-games";
-
-function getFreeOffer(offerGroups) {
-    for (const group of offerGroups) {
-        for (const offer of group.promotionalOffers) {
-            if (offer.discountSetting.discountPercentage === 0) {
-                return offer;
-            }
-        }
-    }
-    return null;
-}
-
-function getImage(game) {
-    const wide = game.keyImages.find((img) => img.type === "OfferImageWide");
-    return wide ? wide.url : game.keyImages[0]?.url;
-}
-
-function getStoreUrl(game) {
-    const slug =
-        game.catalogNs?.mappings?.[0]?.pageSlug ||
-        game.offerMappings?.[0]?.pageSlug ||
-        game.productSlug;
-
-    if (!slug || slug === "[]") {
-        return EPIC_FREE_PAGE;
-    }
-    return `https://store.epicgames.com/en-US/p/${slug}`;
-}
+import { fetchEpicGames } from "./epic.js";
 
 function formatDate(isoDate) {
     return new Date(isoDate).toLocaleString("en-GB", {
@@ -39,16 +9,16 @@ function formatDate(isoDate) {
     });
 }
 
-function createCard(game, offer, mode) {
+function createCard(game, mode) {
     const item = document.createElement("li");
     item.className = "game";
 
     const link = document.createElement("a");
-    link.href = getStoreUrl(game);
+    link.href = game.url;
     link.target = "_blank";
 
     const image = document.createElement("img");
-    image.src = getImage(game);
+    image.src = game.image;
     image.alt = game.title;
 
     const info = document.createElement("div");
@@ -61,8 +31,8 @@ function createCard(game, offer, mode) {
     date.className = "date";
     date.textContent =
         mode === "now"
-            ? `Until ${formatDate(offer.endDate)}`
-            : `From ${formatDate(offer.startDate)}`;
+            ? `Until ${formatDate(game.endDate)}`
+            : `From ${formatDate(game.startDate)}`;
 
     info.append(title, date);
     link.append(image, info);
@@ -82,28 +52,14 @@ function renderList(listId, games, mode) {
     }
 
     for (const game of games) {
-        list.append(createCard(game, game.offer, mode));
+        list.append(createCard(game, mode));
     }
 }
 
-async function getEpicGames() {
-    const response = await fetch(EPIC_URL);
-    const json = await response.json();
-    const games = json.data.Catalog.searchStore.elements;
-
-    const freeNow = [];
-    const freeSoon = [];
-
-    for (const game of games) {
-        const nowOffer = getFreeOffer(game.promotions?.promotionalOffers ?? []);
-        const soonOffer = getFreeOffer(game.promotions?.upcomingPromotionalOffers ?? []);
-
-        if (nowOffer) freeNow.push({ ...game, offer: nowOffer });
-        if (soonOffer) freeSoon.push({ ...game, offer: soonOffer });
-    }
-
+async function init() {
+    const { freeNow, freeSoon } = await fetchEpicGames();
     renderList("free-now", freeNow, "now");
     renderList("free-soon", freeSoon, "soon");
 }
 
-getEpicGames();
+init();
