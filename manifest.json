@@ -20,6 +20,7 @@
         "notifications"
     ],
     "host_permissions": [
-        "https://store-site-backend-static.ak.epicgames.com/*"
+        "https://store-site-backend-static.ak.epicgames.com/*",
+        "https://store.steampowered.com/*"
     ]
 }
