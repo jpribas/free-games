@@ -66,11 +66,15 @@ function renderList(listId, list, mode) {
 
 function render() {
     const isActiveStore = (game) => game.store === activeStore;
-    const freeNow = games.freeNow.filter(isActiveStore);
+    const available = games.freeNow.filter(isActiveStore);
+    const freeNow = available.filter((game) => !game.isDlc);
+    const freeDlc = available.filter((game) => game.isDlc);
     const freeSoon = games.freeSoon.filter(isActiveStore);
 
     renderList("free-now", freeNow, "now");
+    renderList("free-dlc", freeDlc, "now");
     renderList("free-soon", freeSoon, "soon");
+    document.getElementById("dlc-section").hidden = freeDlc.length === 0;
     document.getElementById("soon-section").hidden = freeSoon.length === 0;
 }
 

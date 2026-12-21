@@ -25,6 +25,7 @@ function toGame(item, details) {
     return {
         id: `steam-${appId}`,
         store: "steam",
+        isDlc: details?.type === 4,
         title: item.name,
         image: item.logo,
         url: `https://store.steampowered.com/app/${appId}/`,
@@ -40,8 +41,11 @@ export async function fetchSteamGames() {
     if (items.length === 0) return [];
 
     const details = await fetchDetails(items.map(getAppId));
+    const freeToKeep = details.filter(
+        (detail) => detail.best_purchase_option?.is_free_to_keep
+    );
 
-    return items.map((item) =>
-        toGame(item, details.find((detail) => detail.appid === getAppId(item)))
+    return freeToKeep.map((detail) =>
+        toGame(items.find((item) => getAppId(item) === detail.appid), detail)
     );
 }
