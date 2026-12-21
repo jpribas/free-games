@@ -12,7 +12,8 @@
         "type": "module"
     },
     "permissions": [
-        "alarms"
+        "alarms",
+        "storage"
     ],
     "host_permissions": [
         "https://store-site-backend-static.ak.epicgames.com/*"
