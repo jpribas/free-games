@@ -2,6 +2,15 @@ import { fetchEpicGames } from "./epic.js";
 
 const ALARM_NAME = "check-games";
 
+function notify(game) {
+    chrome.notifications.create(game.id, {
+        type: "basic",
+        iconUrl: "icons/icon128.png",
+        title: "New free game!",
+        message: `${game.title} is free on Epic Games.`,
+    });
+}
+
 async function checkGames() {
     const { freeNow, freeSoon } = await fetchEpicGames();
     const { freeNow: previous = [] } = await chrome.storage.local.get("freeNow");
@@ -11,7 +20,7 @@ async function checkGames() {
     );
 
     await chrome.storage.local.set({ freeNow, freeSoon });
-    console.log("New games:", newGames);
+    newGames.forEach(notify);
 }
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -23,4 +32,12 @@ chrome.runtime.onStartup.addListener(checkGames);
 
 chrome.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === ALARM_NAME) checkGames();
+});
+
+chrome.notifications.onClicked.addListener(async (gameId) => {
+    const { freeNow = [] } = await chrome.storage.local.get("freeNow");
+    const game = freeNow.find((item) => item.id === gameId);
+
+    if (game) chrome.tabs.create({ url: game.url });
+    chrome.notifications.clear(gameId);
 });

@@ -3,6 +3,9 @@
     "name": "Free Games",
     "version": "0.1.0",
     "description": "Get notified when games are free on Epic Games and Steam.",
+    "icons": {
+        "128": "icons/icon128.png"
+    },
     "action": {
         "default_popup": "popup.html",
         "default_title": "Free Games"
@@ -13,7 +16,8 @@
     },
     "permissions": [
         "alarms",
-        "storage"
+        "storage",
+        "notifications"
     ],
     "host_permissions": [
         "https://store-site-backend-static.ak.epicgames.com/*"
