@@ -1,9 +1,26 @@
-const STEAM_URL =
+const SEARCH_URL =
     "https://store.steampowered.com/search/results/?maxprice=free&specials=1&json=1&cc=pt&l=english";
+const DETAILS_URL =
+    "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/";
 
-function toGame(item) {
-    const appId = item.logo.match(/\/apps\/(\d+)\//)?.[1];
-    if (!appId) return null;
+function getAppId(item) {
+    return Number(item.logo.match(/\/apps\/(\d+)\//)?.[1]);
+}
+
+async function fetchDetails(appIds) {
+    const input = {
+        ids: appIds.map((appid) => ({ appid })),
+        context: { country_code: "PT" },
+    };
+    const query = encodeURIComponent(JSON.stringify(input));
+    const response = await fetch(`${DETAILS_URL}?input_json=${query}`);
+    const json = await response.json();
+    return json.response.store_items ?? [];
+}
+
+function toGame(item, details) {
+    const appId = getAppId(item);
+    const endsAt = details?.best_purchase_option?.free_to_keep_ends;
 
     return {
         id: `steam-${appId}`,
@@ -12,12 +29,19 @@ function toGame(item) {
         image: item.logo,
         url: `https://store.steampowered.com/app/${appId}/`,
         startDate: null,
-        endDate: null,
+        endDate: endsAt ? new Date(endsAt * 1000).toISOString() : null,
     };
 }
 
 export async function fetchSteamGames() {
-    const response = await fetch(STEAM_URL);
+    const response = await fetch(SEARCH_URL);
     const json = await response.json();
-    return json.items.map(toGame).filter(Boolean);
+    const items = json.items.filter(getAppId);
+    if (items.length === 0) return [];
+
+    const details = await fetchDetails(items.map(getAppId));
+
+    return items.map((item) =>
+        toGame(item, details.find((detail) => detail.appid === getAppId(item)))
+    );
 }

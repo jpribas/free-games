@@ -1,4 +1,4 @@
-import { fetchEpicGames } from "./epic.js";
+import { fetchAllGames, STORE_NAMES } from "./games.js";
 
 function formatDate(isoDate) {
     return new Date(isoDate).toLocaleString("en-GB", {
@@ -7,6 +7,12 @@ function formatDate(isoDate) {
         hour: "2-digit",
         minute: "2-digit",
     });
+}
+
+function getDateText(game, mode) {
+    if (mode === "soon") return `From ${formatDate(game.startDate)}`;
+    if (!game.endDate) return "Limited time";
+    return `Until ${formatDate(game.endDate)}`;
 }
 
 function createCard(game, mode) {
