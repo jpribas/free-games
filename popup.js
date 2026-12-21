@@ -27,10 +27,9 @@ function createCard(game, mode) {
     const link = document.createElement("a");
     link.href = game.url;
     link.target = "_blank";
-    link.addEventListener("click", (event) => {
-        if (!openInApp.checked || !game.appUrl) return;
-        event.preventDefault();
-        chrome.tabs.update({ url: game.appUrl });
+    link.addEventListener("click", () => {
+        const useApp = openInApp.checked && game.appUrl;
+        link.href = useApp ? game.appUrl : game.url;
     });
 
     const image = document.createElement("img");
@@ -82,7 +81,6 @@ function render() {
     renderList("free-soon", freeSoon, "soon");
     document.getElementById("dlc-section").hidden = freeDlc.length === 0;
     document.getElementById("soon-section").hidden = freeSoon.length === 0;
-    document.getElementById("app-option").hidden = activeStore !== "steam";
 }
 
 for (const tab of tabs) {

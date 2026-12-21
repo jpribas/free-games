@@ -18,25 +18,25 @@ function getImage(game) {
     return wide ? wide.url : game.keyImages[0]?.url;
 }
 
-function getStoreUrl(game) {
+function getSlug(game) {
     const slug =
         game.catalogNs?.mappings?.[0]?.pageSlug ||
         game.offerMappings?.[0]?.pageSlug ||
         game.productSlug;
 
-    if (!slug || slug === "[]") {
-        return EPIC_FREE_PAGE;
-    }
-    return `https://store.epicgames.com/en-US/p/${slug}`;
+    return slug === "[]" ? null : slug;
 }
 
 function toGame(game, offer) {
+    const slug = getSlug(game);
+
     return {
         id: game.id,
         store: "epic",
         title: game.title,
         image: getImage(game),
-        url: getStoreUrl(game),
+        url: slug ? `https://store.epicgames.com/en-US/p/${slug}` : EPIC_FREE_PAGE,
+        appUrl: slug ? `com.epicgames.launcher://store/p/${slug}` : null,
         startDate: offer.startDate,
         endDate: offer.endDate,
     };
