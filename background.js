@@ -34,9 +34,16 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 chrome.notifications.onClicked.addListener(async (gameId) => {
-    const { freeNow = [] } = await chrome.storage.local.get("freeNow");
+    const { freeNow = [], openInApp } = await chrome.storage.local.get([
+        "freeNow",
+        "openInApp",
+    ]);
     const game = freeNow.find((item) => item.id === gameId);
 
-    if (game) chrome.tabs.create({ url: game.url });
+    if (game) {
+        const useApp = openInApp && game.appUrl;
+        const appPage = chrome.runtime.getURL(`open.html?id=${gameId}`);
+        chrome.tabs.create({ url: useApp ? appPage : game.url });
+    }
     chrome.notifications.clear(gameId);
 });
