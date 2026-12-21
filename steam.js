@@ -29,6 +29,7 @@ function toGame(item, details) {
         title: item.name,
         image: item.logo,
         url: `https://store.steampowered.com/app/${appId}/`,
+        appUrl: `steam://store/${appId}`,
         startDate: null,
         endDate: endsAt ? new Date(endsAt * 1000).toISOString() : null,
     };

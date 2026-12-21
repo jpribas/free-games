@@ -1,6 +1,7 @@
 import { fetchAllGames } from "./games.js";
 
 const tabs = document.querySelectorAll(".tabs button");
+const openInApp = document.getElementById("open-in-app");
 let games = { freeNow: [], freeSoon: [] };
 let activeStore = "epic";
 
@@ -26,6 +27,11 @@ function createCard(game, mode) {
     const link = document.createElement("a");
     link.href = game.url;
     link.target = "_blank";
+    link.addEventListener("click", (event) => {
+        if (!openInApp.checked || !game.appUrl) return;
+        event.preventDefault();
+        chrome.tabs.update({ url: game.appUrl });
+    });
 
     const image = document.createElement("img");
     image.src = game.image;
@@ -76,6 +82,7 @@ function render() {
     renderList("free-soon", freeSoon, "soon");
     document.getElementById("dlc-section").hidden = freeDlc.length === 0;
     document.getElementById("soon-section").hidden = freeSoon.length === 0;
+    document.getElementById("app-option").hidden = activeStore !== "steam";
 }
 
 for (const tab of tabs) {
@@ -86,8 +93,15 @@ for (const tab of tabs) {
     });
 }
 
+openInApp.addEventListener("change", () => {
+    chrome.storage.local.set({ openInApp: openInApp.checked });
+});
+
 async function init() {
-    const saved = await chrome.storage.local.get(["freeNow", "freeSoon"]);
+    const { openInApp: savedOption = false, ...saved } =
+        await chrome.storage.local.get(["freeNow", "freeSoon", "openInApp"]);
+
+    openInApp.checked = savedOption;
     games = { ...games, ...saved };
     render();
 

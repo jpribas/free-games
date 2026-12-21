@@ -86,3 +86,9 @@ ul {
   background-color: #7c5cff;
   color: #ffffff;
 }
+
+#app-option {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #a0a0b8;
+}
