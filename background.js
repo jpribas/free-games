@@ -1,5 +1,4 @@
-import { fetchEpicGames } from "./epic.js";
-
+import { fetchAllGames, STORE_NAMES } from "./games.js";
 const ALARM_NAME = "check-games";
 
 function notify(game) {
@@ -7,12 +6,12 @@ function notify(game) {
         type: "basic",
         iconUrl: "icons/icon128.png",
         title: "New free game!",
-        message: `${game.title} is free on Epic Games.`,
+        message: `${game.title} is free on ${STORE_NAMES[game.store]}.`,
     });
 }
 
 async function checkGames() {
-    const { freeNow, freeSoon } = await fetchEpicGames();
+    const { freeNow, freeSoon } = await fetchAllGames();
     const { freeNow: previous = [] } = await chrome.storage.local.get("freeNow");
 
     const newGames = freeNow.filter(
