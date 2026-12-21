@@ -1,0 +1,43 @@
+# Free Games
+
+A browser extension that tells you when games are free to keep on Epic Games and Steam.
+
+![Popup](docs/popup.png)
+
+## Why I built this
+
+I used to check two websites every day to see if there were any free games. I saw someone on LinkedIn build an extension for this and thought it was a good idea for me too, so I made my own from scratch.
+
+The trickiest part was Steam: its search showed a paid game as free, so the extension now confirms every result with a second request before showing it.
+
+## Features
+
+- Shows the games you can claim right now and when each offer ends
+- Shows the next free games on Epic Games
+- Separates full games from DLC on Steam
+- Checks for new games every hour and sends a notification
+- Doesn't collect any data
+
+## Install
+
+1. Download this repository (**Code → Download ZIP**) and extract it
+2. Open `chrome://extensions` (or `brave://extensions`)
+3. Turn on **Developer mode**
+4. Click **Load unpacked** and select the extracted folder
+
+## How it works
+
+| File | What it does |
+| --- | --- |
+| `background.js` | Checks for new games every hour and sends notifications |
+| `games.js` | Combines the games from both stores |
+| `epic.js` | Gets the free games from Epic Games |
+| `steam.js` | Gets the free games and DLC from Steam |
+| `popup.js` | Shows the games in the popup |
+
+Built with plain JavaScript and Manifest V3, with no dependencies.
+
+## Limitations
+
+- Offers are checked for Portugal, so they may differ in other countries
+- Steam's search isn't an official API and may change
