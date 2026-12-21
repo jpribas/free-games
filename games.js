@@ -7,10 +7,22 @@ export const STORE_NAMES = {
 };
 
 export async function fetchAllGames() {
-    const [epic, steam] = await Promise.all([
+    const { freeNow = [], freeSoon = [] } = await chrome.storage.local.get([
+        "freeNow",
+        "freeSoon",
+    ]);
+
+    const [epicResult, steamResult] = await Promise.allSettled([
         fetchEpicGames(),
         fetchSteamGames(),
     ]);
+
+    const epic = epicResult.value ?? {
+        freeNow: freeNow.filter((game) => game.store === "epic"),
+        freeSoon,
+    };
+    const steam =
+        steamResult.value ?? freeNow.filter((game) => game.store === "steam");
 
     return {
         freeNow: [...epic.freeNow, ...steam],
