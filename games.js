@@ -1,6 +1,6 @@
+import { getCountry } from "./country.js";
 import { fetchEpicGames } from "./epic.js";
 import { fetchSteamGames } from "./steam.js";
-import { getCountry } from "./country.js";
 
 export const STORE_NAMES = {
     epic: "Epic Games",
@@ -19,6 +19,10 @@ export async function fetchAllGames() {
         fetchSteamGames(country),
     ]);
 
+    const failedStores = [];
+    if (epicResult.status === "rejected") failedStores.push("epic");
+    if (steamResult.status === "rejected") failedStores.push("steam");
+
     const epic = epicResult.value ?? {
         freeNow: freeNow.filter((game) => game.store === "epic"),
         freeSoon,
@@ -29,5 +33,6 @@ export async function fetchAllGames() {
     return {
         freeNow: [...epic.freeNow, ...steam],
         freeSoon: epic.freeSoon,
+        failedStores,
     };
 }

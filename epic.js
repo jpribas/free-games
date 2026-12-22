@@ -43,7 +43,9 @@ function toGame(game, offer) {
 }
 
 export async function fetchEpicGames(country) {
-    const response = await fetch(`${EPIC_URL}&country=${country}`);
+    const response = await fetch(`${EPIC_URL}&country=${country}`, {
+        cache: "no-store",
+    });
     const json = await response.json();
     const games = json.data.Catalog.searchStore.elements;
 

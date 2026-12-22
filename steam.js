@@ -13,7 +13,9 @@ async function fetchDetails(appIds, country) {
         context: { country_code: country },
     };
     const query = encodeURIComponent(JSON.stringify(input));
-    const response = await fetch(`${DETAILS_URL}?input_json=${query}`);
+    const response = await fetch(`${DETAILS_URL}?input_json=${query}`, {
+        cache: "no-store",
+    });
     const json = await response.json();
     return json.response.store_items ?? [];
 }
@@ -36,7 +38,9 @@ function toGame(item, details) {
 }
 
 export async function fetchSteamGames(country) {
-    const response = await fetch(`${SEARCH_URL}&cc=${country}`);
+    const response = await fetch(`${SEARCH_URL}&cc=${country}`, {
+        cache: "no-store",
+    });
     const json = await response.json();
     const items = json.items.filter(getAppId);
     if (items.length === 0) return [];

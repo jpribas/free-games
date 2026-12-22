@@ -4,7 +4,7 @@ import { COUNTRIES, getCountry } from "./country.js";
 const tabs = document.querySelectorAll(".tabs button");
 const openInApp = document.getElementById("open-in-app");
 const countrySelect = document.getElementById("country");
-let games = { freeNow: [], freeSoon: [] };
+let games = { freeNow: [], freeSoon: [], failedStores: [] };
 let activeStore = "epic";
 
 function formatDate(isoDate) {
@@ -83,6 +83,8 @@ function render() {
     renderList("free-soon", freeSoon, "soon");
     document.getElementById("dlc-section").hidden = freeDlc.length === 0;
     document.getElementById("soon-section").hidden = freeSoon.length === 0;
+    document.getElementById("error").hidden =
+        !games.failedStores.includes(activeStore);
 }
 
 for (const tab of tabs) {
@@ -95,6 +97,11 @@ for (const tab of tabs) {
 
 openInApp.addEventListener("change", () => {
     chrome.storage.local.set({ openInApp: openInApp.checked });
+});
+
+countrySelect.addEventListener("change", async () => {
+    await chrome.storage.local.set({ country: countrySelect.value });
+    loadGames();
 });
 
 async function loadGames() {
@@ -110,11 +117,6 @@ async function fillCountries() {
     countrySelect.append(...options);
     countrySelect.value = await getCountry();
 }
-
-countrySelect.addEventListener("change", async () => {
-    await chrome.storage.local.set({ country: countrySelect.value });
-    loadGames();
-});
 
 async function init() {
     const { openInApp: savedOption = false, ...saved } =
