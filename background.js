@@ -1,4 +1,5 @@
 import { fetchAllGames, STORE_NAMES } from "./games.js";
+
 const ALARM_NAME = "check-games";
 
 function notify(game) {
@@ -8,6 +9,16 @@ function notify(game) {
         title: "New free game!",
         message: `${game.title} is free on ${STORE_NAMES[game.store]}.`,
     });
+}
+
+function scheduleNextCheck(freeSoon) {
+    if (freeSoon.length === 0) return;
+
+    const nextStart = Math.min(
+        ...freeSoon.map((game) => Date.parse(game.startDate))
+    );
+    const when = Math.max(nextStart + 60_000, Date.now() + 5 * 60_000);
+    chrome.alarms.create("next-game", { when });
 }
 
 async function checkGames() {
@@ -20,6 +31,7 @@ async function checkGames() {
 
     await chrome.storage.local.set({ freeNow, freeSoon });
     newGames.forEach(notify);
+    scheduleNextCheck(freeSoon);
 }
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -27,11 +39,9 @@ chrome.runtime.onInstalled.addListener(() => {
     checkGames();
 });
 
-chrome.runtime.onStartup.addListener(checkGames);
+chrome.runtime.onStartup.addListener(() => checkGames());
 
-chrome.alarms.onAlarm.addListener((alarm) => {
-    if (alarm.name === ALARM_NAME) checkGames();
-});
+chrome.alarms.onAlarm.addListener(() => checkGames());
 
 chrome.notifications.onClicked.addListener(async (gameId) => {
     const { freeNow = [], openInApp } = await chrome.storage.local.get([
