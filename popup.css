@@ -87,8 +87,19 @@ ul {
   color: #ffffff;
 }
 
-#app-option {
-  margin-top: 16px;
+#app-option,
+#country-option {
+  margin-top: 12px;
   font-size: 13px;
   color: #a0a0b8;
+}
+
+#country {
+  margin-left: 6px;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 6px;
+  background-color: #2a2a40;
+  color: #ffffff;
+  font: inherit;
 }
