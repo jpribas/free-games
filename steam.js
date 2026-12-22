@@ -1,5 +1,5 @@
 const SEARCH_URL =
-    "https://store.steampowered.com/search/results/?maxprice=free&specials=1&json=1&cc=pt&l=english";
+    "https://store.steampowered.com/search/results/?maxprice=free&specials=1&json=1&l=english";
 const DETAILS_URL =
     "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/";
 
@@ -7,10 +7,10 @@ function getAppId(item) {
     return Number(item.logo.match(/\/apps\/(\d+)\//)?.[1]);
 }
 
-async function fetchDetails(appIds) {
+async function fetchDetails(appIds, country) {
     const input = {
         ids: appIds.map((appid) => ({ appid })),
-        context: { country_code: "PT" },
+        context: { country_code: country },
     };
     const query = encodeURIComponent(JSON.stringify(input));
     const response = await fetch(`${DETAILS_URL}?input_json=${query}`);
@@ -35,13 +35,13 @@ function toGame(item, details) {
     };
 }
 
-export async function fetchSteamGames() {
-    const response = await fetch(SEARCH_URL);
+export async function fetchSteamGames(country) {
+    const response = await fetch(`${SEARCH_URL}&cc=${country}`);
     const json = await response.json();
     const items = json.items.filter(getAppId);
     if (items.length === 0) return [];
 
-    const details = await fetchDetails(items.map(getAppId));
+    const details = await fetchDetails(items.map(getAppId), country);
     const freeToKeep = details.filter(
         (detail) => detail.best_purchase_option?.is_free_to_keep
     );

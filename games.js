@@ -1,5 +1,6 @@
 import { fetchEpicGames } from "./epic.js";
 import { fetchSteamGames } from "./steam.js";
+import { getCountry } from "./country.js";
 
 export const STORE_NAMES = {
     epic: "Epic Games",
@@ -12,9 +13,10 @@ export async function fetchAllGames() {
         "freeSoon",
     ]);
 
+    const country = await getCountry();
     const [epicResult, steamResult] = await Promise.allSettled([
-        fetchEpicGames(),
-        fetchSteamGames(),
+        fetchEpicGames(country),
+        fetchSteamGames(country),
     ]);
 
     const epic = epicResult.value ?? {

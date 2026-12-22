@@ -1,5 +1,5 @@
 const EPIC_URL =
-    "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=PT";
+    "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=en-US";
 const EPIC_FREE_PAGE = "https://store.epicgames.com/en-US/free-games";
 
 function getFreeOffer(offerGroups) {
@@ -42,8 +42,8 @@ function toGame(game, offer) {
     };
 }
 
-export async function fetchEpicGames() {
-    const response = await fetch(EPIC_URL);
+export async function fetchEpicGames(country) {
+    const response = await fetch(`${EPIC_URL}&country=${country}`);
     const json = await response.json();
     const games = json.data.Catalog.searchStore.elements;
 
