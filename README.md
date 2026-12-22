@@ -18,6 +18,7 @@ The trickiest part was Steam: its search showed a paid game as free, so the exte
 - Checks for new games every hour and sends a notification
 - Can open games directly in the Steam or Epic Games app
 - Doesn't collect any data
+- Lets you choose your country
 
 ## Install
 
@@ -36,10 +37,13 @@ The trickiest part was Steam: its search showed a paid game as free, so the exte
 | `steam.js` | Gets the free games and DLC from Steam |
 | `popup.js` | Shows the games in the popup |
 | `open.js` | Opens a game in the app when you click a notification |
+| `country.js` | Finds the user's country |
 
 Built with plain JavaScript and Manifest V3, with no dependencies.
 
 ## Limitations
 
-- Offers are checked for Portugal, so they may differ in other countries
 - Steam's search isn't an official API and may change
+- Notifications only arrive while the browser is open
+
+Not affiliated with Epic Games or Valve.

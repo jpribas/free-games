@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Free Games",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "description": "Get notified when games are free on Epic Games and Steam.",
     "icons": {
         "128": "icons/icon128.png"
