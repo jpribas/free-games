@@ -17,7 +17,7 @@ The trickiest part was Steam: its search showed a paid game as free, so the exte
 - Separates full games from DLC on Steam
 - Checks for new games every hour and sends a notification
 - Can open games directly in the Steam or Epic Games app
-- Doesn't collect any data
+- No ads, tracking or store login
 - Lets you choose your country
 
 ## Install

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Unwrap doesn't collect, sell or share any personal data.
+Unwrap doesn't send any data to its developer and doesn't sell any data. Your selected country is sent to Epic Games and Steam only to find free games.
 
 ## What is saved
 
