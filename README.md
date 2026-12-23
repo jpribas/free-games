@@ -1,4 +1,4 @@
-# Free Games
+# Unwrap
 
 A browser extension that tells you when games are free to keep on Epic Games and Steam.
 

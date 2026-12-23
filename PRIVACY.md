@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Free Games doesn't collect, sell or share any personal data.
+Unwrap doesn't collect, sell or share any personal data.
 
 ## What is saved
 
